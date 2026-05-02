@@ -1,0 +1,143 @@
+.class public Lio/flutter/plugins/sharedpreferences/Messages;
+.super Ljava/lang/Object;
+.source "Messages.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Lio/flutter/plugins/sharedpreferences/Messages$FlutterError;,
+        Lio/flutter/plugins/sharedpreferences/Messages$SharedPreferencesApi;,
+        Lio/flutter/plugins/sharedpreferences/Messages$PigeonCodec;
+    }
+.end annotation
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    .line 24
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method protected static wrapError(Ljava/lang/Throwable;)Ljava/util/ArrayList;
+    .locals 3
+    .param p0, "exception"    # Ljava/lang/Throwable;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/Throwable;",
+            ")",
+            "Ljava/util/ArrayList<",
+            "Ljava/lang/Object;",
+            ">;"
+        }
+    .end annotation
+
+    .line 44
+    new-instance v0, Ljava/util/ArrayList;
+
+    const/4 v1, 0x3
+
+    invoke-direct {v0, v1}, Ljava/util/ArrayList;-><init>(I)V
+
+    .line 45
+    .local v0, "errorList":Ljava/util/ArrayList;, "Ljava/util/ArrayList<Ljava/lang/Object;>;"
+    instance-of v1, p0, Lio/flutter/plugins/sharedpreferences/Messages$FlutterError;
+
+    if-eqz v1, :cond_0
+
+    .line 46
+    move-object v1, p0
+
+    check-cast v1, Lio/flutter/plugins/sharedpreferences/Messages$FlutterError;
+
+    .line 47
+    .local v1, "error":Lio/flutter/plugins/sharedpreferences/Messages$FlutterError;
+    iget-object v2, v1, Lio/flutter/plugins/sharedpreferences/Messages$FlutterError;->code:Ljava/lang/String;
+
+    invoke-virtual {v0, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    .line 48
+    invoke-virtual {v1}, Lio/flutter/plugins/sharedpreferences/Messages$FlutterError;->getMessage()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v0, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    .line 49
+    iget-object v2, v1, Lio/flutter/plugins/sharedpreferences/Messages$FlutterError;->details:Ljava/lang/Object;
+
+    invoke-virtual {v0, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    .line 50
+    .end local v1    # "error":Lio/flutter/plugins/sharedpreferences/Messages$FlutterError;
+    goto :goto_0
+
+    .line 51
+    :cond_0
+    invoke-virtual {p0}, Ljava/lang/Throwable;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    .line 52
+    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/Class;->getSimpleName()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    .line 53
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "Cause: "
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    .line 54
+    invoke-virtual {p0}, Ljava/lang/Throwable;->getCause()Ljava/lang/Throwable;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v2, ", Stacktrace: "
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-static {p0}, Landroid/util/Log;->getStackTraceString(Ljava/lang/Throwable;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    .line 53
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    .line 56
+    :goto_0
+    return-object v0
+.end method
