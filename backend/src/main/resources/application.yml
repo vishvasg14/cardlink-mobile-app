@@ -14,10 +14,11 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
-    open-in-view: false
+    open-in-view: true
 
 server:
   port: 5000
+  address: 0.0.0.0
 
 jwt:
   secret: cardlink-jwt-secret-key-change-in-production-very-long-string-here

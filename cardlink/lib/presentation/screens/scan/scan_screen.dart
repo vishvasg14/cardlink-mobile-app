@@ -1,5 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +5,14 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../providers/cards_provider.dart';
+import '../../../data/services/ocr_service.dart';
+import '../../providers/auth_provider.dart';
+
+final ocrServiceProvider = Provider<OcrService>((ref) {
+  final service = OcrService();
+  ref.onDispose(() => service.dispose());
+  return service;
+});
 
 class ScanScreen extends ConsumerStatefulWidget {
   const ScanScreen({super.key});
@@ -38,10 +43,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     setState(() => _isScanning = true);
 
     try {
-      final bytes = await File(image.path).readAsBytes();
-      final base64 = base64Encode(bytes);
-      final cardService = ref.read(cardServiceProvider);
-      final card = await cardService.scanCard(base64);
+      final ocrService = ref.read(ocrServiceProvider);
+      final card = await ocrService.scanBusinessCard(image.path);
 
       if (mounted) {
         context.go('/scan/result', extra: card.toJson());

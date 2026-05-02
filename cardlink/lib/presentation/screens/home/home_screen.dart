@@ -23,7 +23,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authStateProvider);
     final cardsState = ref.watch(cardsProvider);
-    final user = authState.value?.user;
+    final user = authState.user;
+    final cards = cardsState.value ?? [];
 
     return Scaffold(
       appBar: AppBar(
@@ -41,7 +42,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
         actions: [
-          if (authState.value?.isAdmin == true)
+          if (authState.isAdmin)
             IconButton(
               icon: const Icon(Icons.admin_panel_settings),
               onPressed: () => context.go('/admin'),
@@ -78,7 +79,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 14),
                     ),
                     Text(
-                      '${cardsState.value?.length ?? 0}',
+                      '${cards.length}',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 36,
@@ -105,7 +106,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: _QuickActionCard(
                       icon: Icons.badge,
                       label: 'All Cards',
-                      count: cardsState.value?.length ?? 0,
+                      count: cards.length,
                       color: AppColors.purple,
                       onTap: () => context.go('/cards'),
                     ),
@@ -148,7 +149,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: AppSpacing.md),
               if (cardsState.isLoading)
                 const Center(child: CircularProgressIndicator())
-              else if (cardsState.value?.isEmpty ?? true)
+              else if (cards.isEmpty)
                 Center(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.xl),
@@ -168,7 +169,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 )
               else
-                ...cardsState.value!.take(5).map((card) => _CardListItem(
+                ...cards.take(5).map((card) => _CardListItem(
                   name: card.fullName ?? 'Unknown',
                   title: card.jobTitle ?? card.company ?? '',
                   email: card.email ?? '',

@@ -37,6 +37,7 @@ public class SecurityConfig {
                 try {
                     auth.requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/reset-password").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
+                        .requestMatchers("/api/cards/scanCards").permitAll()
                         .anyRequest().authenticated();
                 } catch (Exception e) {
                     throw new RuntimeException(e);

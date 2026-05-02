@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../presentation/providers/auth_provider.dart';
+import '../presentation/screens/splash_screen.dart';
 import '../presentation/screens/auth/login_screen.dart';
 import '../presentation/screens/auth/register_screen.dart';
 import '../presentation/screens/home/home_screen.dart';
@@ -20,18 +21,24 @@ final routerProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
 
   return GoRouter(
-    initialLocation: '/login',
+    initialLocation: '/',
     redirect: (context, state) {
-      final isAuth = authState.value?.isAuthenticated ?? false;
-      final isAuthRoute = state.matchedLocation == '/login' || state.matchedLocation == '/register';
-      final isAdminRoute = state.matchedLocation.startsWith('/admin');
+      if (!authState.isInitialized) return null;
+
+      final isAuth = authState.isAuthenticated;
+      final location = state.matchedLocation;
+      final isAuthRoute = location == '/login' || location == '/register';
 
       if (!isAuth && !isAuthRoute) return '/login';
       if (isAuth && isAuthRoute) return '/home';
-      if (isAdminRoute && !(authState.value?.isAdmin ?? false)) return '/home';
+      if (location == '/') {
+        return isAuth ? '/home' : '/login';
+      }
+
       return null;
     },
     routes: [
+      GoRoute(path: '/', builder: (context, state) => const SplashScreen()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
       ShellRoute(

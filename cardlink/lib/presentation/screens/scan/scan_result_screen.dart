@@ -92,61 +92,63 @@ class _ScanResultScreenState extends ConsumerState<ScanResultScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: AppColors.success.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.check_circle, color: AppColors.success),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      'Card scanned! Review and edit the details below.',
-                      style: TextStyle(color: AppColors.success),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: AppColors.success.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.check_circle, color: AppColors.success),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'Card scanned! Review and edit the details below.',
+                        style: TextStyle(color: AppColors.success),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text('Edit Details', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: AppSpacing.md),
-            _buildTextField(_nameController, 'Full Name', Icons.person),
-            _buildTextField(_emailController, 'Email', Icons.email, keyboardType: TextInputType.emailAddress),
-            _buildTextField(_phoneController, 'Phone', Icons.phone, keyboardType: TextInputType.phone),
-            _buildTextField(_companyController, 'Company', Icons.business),
-            _buildTextField(_jobTitleController, 'Job Title', Icons.work),
-            _buildTextField(_websiteController, 'Website', Icons.language, keyboardType: TextInputType.url),
-            _buildTextField(_addressController, 'Address', Icons.location_on, maxLines: 2),
-            const SizedBox(height: AppSpacing.xl),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _isSaving ? null : _saveCard,
-                child: _isSaving
-                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Save Card'),
+              const SizedBox(height: AppSpacing.lg),
+              Text('Edit Details', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: AppSpacing.md),
+              _buildTextField(_nameController, 'Full Name', Icons.person),
+              _buildTextField(_emailController, 'Email', Icons.email, keyboardType: TextInputType.emailAddress),
+              _buildTextField(_phoneController, 'Phone', Icons.phone, keyboardType: TextInputType.phone),
+              _buildTextField(_companyController, 'Company', Icons.business),
+              _buildTextField(_jobTitleController, 'Job Title', Icons.work),
+              _buildTextField(_websiteController, 'Website', Icons.language, keyboardType: TextInputType.url),
+              _buildTextField(_addressController, 'Address', Icons.location_on, maxLines: 2),
+              const SizedBox(height: AppSpacing.xl),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _isSaving ? null : _saveCard,
+                  child: _isSaving
+                      ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      : const Text('Save Card'),
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            SizedBox(
-              width: double.infinity,
-              child: TextButton(
-                onPressed: () => context.go('/scan'),
-                child: const Text('Discard'),
+              const SizedBox(height: AppSpacing.md),
+              SizedBox(
+                width: double.infinity,
+                child: TextButton(
+                  onPressed: () => context.go('/scan'),
+                  child: const Text('Discard'),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

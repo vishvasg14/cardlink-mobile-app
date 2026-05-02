@@ -30,24 +30,34 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
-    await ref.read(authStateProvider.notifier).register(
+    final success = await ref.read(authStateProvider.notifier).register(
       _emailController.text.trim(),
       _passwordController.text,
       _nameController.text.trim(),
     );
+    if (success && mounted) {
+      context.go('/home');
+    }
+  }
+
+  String _extractError(dynamic error) {
+    final msg = error.toString();
+    if (msg.contains('409') || msg.contains('already exists')) return 'Email already registered';
+    if (msg.contains('400')) return 'Invalid registration data';
+    if (msg.contains('connection') || msg.contains('SocketException')) return 'Cannot connect to server';
+    if (msg.contains('timeout')) return 'Connection timed out';
+    return 'Registration failed. Please try again.';
   }
 
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authStateProvider);
 
-    ref.listen(authStateProvider, (prev, next) {
-      if (next.value?.isAuthenticated == true) {
-        context.go('/home');
-      }
-      if (next.hasError) {
+    ref.listen<AuthState>(authStateProvider, (prev, next) {
+      if (next.error != null && prev?.error != next.error) {
+        final errorMsg = _extractError(next.error!);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.error.toString()), backgroundColor: AppColors.error),
+          SnackBar(content: Text(errorMsg), backgroundColor: AppColors.error),
         );
       }
     });

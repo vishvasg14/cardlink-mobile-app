@@ -31,6 +31,23 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
   Widget build(BuildContext context) {
     final cardsState = ref.watch(cardsProvider);
 
+    ref.listen<AsyncValue<List>>(
+      cardsProvider,
+      (prev, next) {
+        if (next.hasError && prev?.hasError != true) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Error: ${next.error}'),
+              backgroundColor: AppColors.error,
+              action: SnackBarAction(label: 'Retry', textColor: Colors.white, onPressed: () {
+                ref.read(cardsProvider.notifier).loadCards(refresh: true);
+              }),
+            ),
+          );
+        }
+      },
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('My Cards'),
@@ -46,37 +63,39 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.qr_code_scanner, color: Colors.white),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'Search cards...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _searchQuery = '');
-                        },
-                      )
-                    : null,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: 'Search cards...',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                        )
+                      : null,
+                ),
+                onChanged: (v) => setState(() => _searchQuery = v),
               ),
-              onChanged: (v) => setState(() => _searchQuery = v),
             ),
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () => ref.read(cardsProvider.notifier).loadCards(refresh: true),
-              child: _searchQuery.isNotEmpty
-                  ? _buildSearchResults()
-                  : _buildCardsList(cardsState),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () => ref.read(cardsProvider.notifier).loadCards(refresh: true),
+                child: _searchQuery.isNotEmpty
+                    ? _buildSearchResults()
+                    : _buildCardsList(cardsState),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -86,7 +105,7 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
 
     return searchState.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Error: $e')),
+      error: (e, _) => _buildErrorWidget('Failed to search', () => ref.invalidate(searchCardsProvider(_searchQuery))),
       data: (cards) => cards.isEmpty
           ? Center(child: Text('No results for "$_searchQuery"', style: TextStyle(color: AppColors.textSecondary)))
           : ListView.builder(
@@ -100,7 +119,7 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
   Widget _buildCardsList(AsyncValue<List> cardsState) {
     return cardsState.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Error: $e')),
+      error: (e, _) => _buildErrorWidget('Failed to load cards', () => ref.read(cardsProvider.notifier).loadCards(refresh: true)),
       data: (cards) => cards.isEmpty
           ? _buildEmptyState()
           : ListView.builder(
@@ -132,9 +151,28 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
     );
   }
 
+  Widget _buildErrorWidget(String message, VoidCallback onRetry) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.error_outline, size: 48, color: AppColors.error),
+          const SizedBox(height: AppSpacing.md),
+          Text(message, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
+          ElevatedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildCardItem(dynamic card) {
     return Dismissible(
-      key: Key(card.id),
+      key: Key(card.id ?? ''),
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
@@ -159,7 +197,7 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
         );
       },
       onDismissed: (_) {
-        ref.read(cardsProvider.notifier).deleteCard(card.id);
+        ref.read(cardsProvider.notifier).deleteCard(card.id ?? '');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: const Text('Card deleted'), action: SnackBarAction(label: 'Undo', onPressed: () {})),
         );
@@ -167,7 +205,7 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
       child: Card(
         margin: const EdgeInsets.only(bottom: AppSpacing.sm),
         child: ListTile(
-          onTap: () => context.go('/cards/${card.id}'),
+          onTap: () => context.go('/cards/${card.id ?? ''}'),
           leading: CircleAvatar(
             backgroundColor: AppColors.primary.withValues(alpha: 0.15),
             child: Text(

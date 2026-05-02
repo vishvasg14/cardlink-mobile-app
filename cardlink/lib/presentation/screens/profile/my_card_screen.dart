@@ -14,7 +14,7 @@ class MyCardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final myCardState = ref.watch(myCardProvider);
     final authState = ref.watch(authStateProvider);
-    final user = authState.value?.user;
+    final user = authState.user;
 
     return Scaffold(
       appBar: AppBar(title: const Text('My Card')),

@@ -26,23 +26,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
-    await ref.read(authStateProvider.notifier).login(
+
+    final notifier = ref.read(authStateProvider.notifier);
+    final success = await notifier.login(
       _emailController.text.trim(),
       _passwordController.text,
     );
+
+    if (!mounted) return;
+
+    if (success) {
+      context.go('/home');
+    }
+  }
+
+  @override
+  String _extractError(dynamic error) {
+    final msg = error.toString();
+    if (msg.contains('401')) return 'Invalid email or password';
+    if (msg.contains('403')) return 'Access denied';
+    if (msg.contains('connection') || msg.contains('SocketException')) return 'Cannot connect to server';
+    if (msg.contains('timeout')) return 'Connection timed out';
+    if (msg.contains('Invalid')) return 'Invalid email or password';
+    if (msg.contains('Bad')) return 'Invalid email or password';
+    return 'Login failed. Please try again.';
   }
 
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authStateProvider);
 
-    ref.listen(authStateProvider, (prev, next) {
-      if (next.value?.isAuthenticated == true) {
-        context.go('/home');
-      }
-      if (next.hasError) {
+    ref.listen<AuthState>(authStateProvider, (prev, next) {
+      if (next.error != null && prev?.error != next.error) {
+        final errorMsg = _extractError(next.error!);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.error.toString()), backgroundColor: AppColors.error),
+          SnackBar(content: Text(errorMsg), backgroundColor: AppColors.error),
         );
       }
     });
@@ -57,14 +75,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 60),
-                Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
-                    borderRadius: BorderRadius.circular(20),
+                Center(
+                  child: Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      gradient: AppColors.primaryGradient,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Icon(Icons.contact_page, size: 40, color: Colors.white),
                   ),
-                  child: const Icon(Icons.contact_page, size: 40, color: Colors.white),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(
