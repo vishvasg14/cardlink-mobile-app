@@ -14,4 +14,7 @@ public class AdminStats {
     private long activeUsers;
     private long inactiveUsers;
     private long totalCards;
+    private long openErrors;
+    private double errorRateChange;
+    private long pendingActions;
 }
