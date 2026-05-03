@@ -1,5 +1,5 @@
 class ApiConstants {
-  static const String baseUrl = 'http://10.102.236.178:5000/api';
+  static const String baseUrl = 'http://10.14.43.178:5000/api';
 
   static const String login = '/auth/login';
   static const String register = '/auth/register';

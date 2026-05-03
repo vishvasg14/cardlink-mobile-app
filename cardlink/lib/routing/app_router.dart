@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../presentation/providers/auth_provider.dart';
@@ -12,7 +11,9 @@ import '../presentation/screens/scan/scan_screen.dart';
 import '../presentation/screens/scan/scan_result_screen.dart';
 import '../presentation/screens/categories/categories_screen.dart';
 import '../presentation/screens/events/events_screen.dart';
+import '../presentation/screens/events/event_create_screen.dart';
 import '../presentation/screens/profile/profile_screen.dart';
+import '../presentation/screens/profile/profile_edit_screen.dart';
 import '../presentation/screens/profile/my_card_screen.dart';
 import '../presentation/screens/admin/admin_dashboard_screen.dart';
 import '../presentation/widgets/main_scaffold.dart';
@@ -41,6 +42,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', builder: (context, state) => const SplashScreen()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
+      GoRoute(path: '/events/create', builder: (context, state) => const EventCreateScreen()),
       ShellRoute(
         builder: (context, state, child) => MainScaffold(child: child),
         routes: [
@@ -58,6 +60,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/categories', builder: (context, state) => const CategoriesScreen()),
           GoRoute(path: '/events', builder: (context, state) => const EventsScreen()),
           GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
+          GoRoute(path: '/profile/edit', builder: (context, state) => const ProfileEditScreen()),
           GoRoute(path: '/my-card', builder: (context, state) => const MyCardScreen()),
           GoRoute(path: '/admin', builder: (context, state) => const AdminDashboardScreen()),
         ],

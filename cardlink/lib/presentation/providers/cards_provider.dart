@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/card_model.dart';
 import '../../data/services/card_service.dart';
+import '../providers/auth_provider.dart';
 
-final cardServiceProvider = Provider<CardService>((ref) => CardService());
+final cardServiceProvider = Provider<CardService>((ref) => CardService(api: ref.read(apiServiceProvider)));
 
 final cardsProvider = AsyncNotifierProvider<CardsNotifier, List<CardModel>>(
   CardsNotifier.new,

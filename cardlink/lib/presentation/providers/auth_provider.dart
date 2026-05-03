@@ -44,7 +44,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final ApiService _api;
   final FlutterSecureStorage _storage;
 
-  AuthNotifier(this._api, this._storage) : super(const AuthState()) {
+  AuthNotifier(AuthNotifierDependencies deps) : _api = deps.api, _storage = deps.storage, super(const AuthState()) {
     _checkAuth();
   }
 
@@ -56,8 +56,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       debugPrint('[Auth] _checkAuth: token found = ${token != null}');
       if (token != null) {
         _api.setToken(token);
-        debugPrint('[Auth] _checkAuth: calling /api/auth/me');
-        final response = await _api.get('/api/auth/me');
+        debugPrint('[Auth] _checkAuth: calling /auth/me');
+        final response = await _api.get('/auth/me');
         debugPrint('[Auth] _checkAuth: response = ${response.data}');
         final user = UserModel.fromJson(response.data['user'] ?? response.data);
         debugPrint('[Auth] _checkAuth: user = ${user.email}, role = ${user.role}');
@@ -84,8 +84,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     debugPrint('[Auth] login: email = $email');
     state = state.copyWith(isLoading: true, error: null);
     try {
-      debugPrint('[Auth] login: calling POST /api/auth/login');
-      final response = await _api.post('/api/auth/login', data: {'email': email, 'password': password});
+      debugPrint('[Auth] login: calling POST /auth/login');
+      final response = await _api.post('/auth/login', data: {'email': email, 'password': password});
       debugPrint('[Auth] login: response = ${response.data}');
       final token = response.data['token'] ?? response.data['access_token'];
       debugPrint('[Auth] login: token = ${token != null}');
@@ -112,8 +112,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     debugPrint('[Auth] register: email = $email, fullName = $fullName');
     state = state.copyWith(isLoading: true, error: null);
     try {
-      debugPrint('[Auth] register: calling POST /api/auth/register');
-      final response = await _api.post('/api/auth/register', data: {
+      debugPrint('[Auth] register: calling POST /auth/register');
+      final response = await _api.post('/auth/register', data: {
         'fullName': fullName,
         'email': email,
         'password': password,
@@ -153,6 +153,15 @@ final apiServiceProvider = Provider<ApiService>((ref) => ApiService());
 
 final secureStorageProvider = Provider<FlutterSecureStorage>((ref) => const FlutterSecureStorage());
 
+class AuthNotifierDependencies {
+  final ApiService api;
+  final FlutterSecureStorage storage;
+  AuthNotifierDependencies({required this.api, required this.storage});
+}
+
 final authStateProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  return AuthNotifier(ref.read(apiServiceProvider), ref.read(secureStorageProvider));
+  return AuthNotifier(AuthNotifierDependencies(
+    api: ref.read(apiServiceProvider),
+    storage: ref.read(secureStorageProvider),
+  ));
 });

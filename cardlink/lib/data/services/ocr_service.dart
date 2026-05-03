@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import '../models/card_model.dart';
 
@@ -25,8 +24,8 @@ class OcrService {
     final emailMatch = emailRegex.firstMatch(allText);
     if (emailMatch != null) email = emailMatch.group(0);
 
-    // Extract phone
-    final phoneRegex = RegExp(r'[\+]?[(]?[0-9]{1,4}[)]?[-\s\./0-9]{7,}');
+    // Extract phone (supports international formats: +91, US, etc.)
+    final phoneRegex = RegExp(r'[\+]?[(]?[0-9]{1,4}[)]?[-\s\./]*[(]?[0-9]{1,5}[)]?[-\s\./]*[0-9]{3,10}');
     final phoneMatch = phoneRegex.firstMatch(allText);
     if (phoneMatch != null) {
       phone = phoneMatch.group(0)?.replaceAll(RegExp(r'[^\d+\-\s()]'), '').trim();
@@ -42,19 +41,22 @@ class OcrService {
       }
     }
 
-    // Extract name (usually first non-email/phone line that's short)
+    // Extract name (first non-email/phone line, 2-5 words)
     for (final line in lines) {
       final trimmed = line.trim();
       if (trimmed.isEmpty) continue;
       if (trimmed.contains('@') || trimmed.contains('www') || RegExp(r'^\d').hasMatch(trimmed)) continue;
-      if (trimmed.length < 40 && !RegExp(r'[,;]').hasMatch(trimmed)) {
-        fullName = trimmed;
-        break;
+      if (trimmed.length < 50 && trimmed.split(' ').length <= 5 && !RegExp(r'[,;|]').hasMatch(trimmed)) {
+        if (fullName == null) {
+          fullName = trimmed;
+          continue;
+        }
+        if (company == null) company = trimmed;
       }
     }
 
-    // Extract company (line with common company keywords or second short line)
-    final companyKeywords = ['inc', 'llc', 'ltd', 'corp', 'company', 'group', 'solutions', 'technologies', 'services'];
+    // Extract company (line with common keywords)
+    final companyKeywords = ['inc', 'llc', 'ltd', 'corp', 'company', 'group', 'solutions', 'technologies', 'services', 'crm', 'tech', 'digital', 'software', 'consulting'];
     for (final line in lines) {
       final trimmed = line.trim().toLowerCase();
       if (companyKeywords.any((k) => trimmed.contains(k))) {
@@ -64,7 +66,7 @@ class OcrService {
     }
 
     // Extract job title
-    final titleKeywords = ['ceo', 'cto', 'cfo', 'director', 'manager', 'engineer', 'developer', 'designer', 'consultant', 'analyst', 'president', 'vice', 'president', 'head of', 'lead', 'senior', 'junior', 'associate'];
+    final titleKeywords = ['ceo', 'cto', 'cfo', 'director', 'manager', 'engineer', 'developer', 'designer', 'consultant', 'analyst', 'president', 'vice', 'head of', 'lead', 'senior', 'junior', 'associate', 'founder', 'co-founder', 'partner', 'executive'];
     for (final line in lines) {
       final trimmed = line.trim().toLowerCase();
       if (titleKeywords.any((t) => trimmed.contains(t))) {
@@ -74,7 +76,7 @@ class OcrService {
     }
 
     // Extract address
-    final addressRegex = RegExp(r'\d+\s+[\w\s]+(?:street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|lane|ln|way|place|pl)[\s,]+[\w\s]+,?\s*[A-Z]{2}\s*\d{5}', caseSensitive: false);
+    final addressRegex = RegExp(r'\d+\s+[\w\s]+(?:street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|lane|ln|way|place|pl)[\s,]+[\w\s]*[\d]{5,}', caseSensitive: false);
     final addressMatch = addressRegex.firstMatch(allText);
     if (addressMatch != null) address = addressMatch.group(0);
 

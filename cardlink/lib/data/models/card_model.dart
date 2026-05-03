@@ -59,6 +59,36 @@ class CardModel {
     );
   }
 
+  factory CardModel.fromJsonSafe(dynamic json) {
+    if (json == null) return CardModel();
+    if (json is! Map) return CardModel();
+    final map = json as Map<String, dynamic>;
+    return CardModel(
+      id: map['id']?.toString(),
+      ownerId: map['ownerId']?.toString(),
+      fullName: _toString(map['fullName']),
+      jobTitle: _toString(map['jobTitle']),
+      company: _toString(map['company']),
+      email: _toString(map['email']),
+      phone: _toString(map['phone']),
+      website: _toString(map['website']),
+      address: _toString(map['address']),
+      imageUrl: _toString(map['imageUrl']),
+      qrCode: _toString(map['qrCode']),
+      tags: map['tags'] != null ? List<String>.from(map['tags'].map((e) => e.toString())) : null,
+      categoryId: _toString(map['categoryId']),
+      shareCode: _toString(map['shareCode']),
+      isPublic: map['isPublic'],
+      createdAt: map['createdAt'] != null ? DateTime.tryParse(map['createdAt'].toString()) : null,
+      updatedAt: map['updatedAt'] != null ? DateTime.tryParse(map['updatedAt'].toString()) : null,
+    );
+  }
+
+  static String? _toString(dynamic value) {
+    if (value == null) return null;
+    return value.toString();
+  }
+
   Map<String, dynamic> toJson() {
     return {
       if (id != null) 'id': id,

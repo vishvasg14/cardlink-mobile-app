@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/category_model.dart';
-import '../../data/services/api_service.dart';
 import '../../core/constants/api_constants.dart';
+import 'auth_provider.dart';
 
 final categoriesProvider = AsyncNotifierProvider<CategoriesNotifier, List<CategoryModel>>(
   CategoriesNotifier.new,
@@ -16,7 +16,7 @@ class CategoriesNotifier extends AsyncNotifier<List<CategoryModel>> {
   Future<void> loadCategories() async {
     state = const AsyncValue.loading();
     try {
-      final api = ApiService();
+      final api = ref.read(apiServiceProvider);
       final response = await api.get(ApiConstants.categories);
       final List data = response.data['categories'] ?? response.data['data'] ?? response.data ?? [];
       state = AsyncValue.data(data.map((e) => CategoryModel.fromJson(e)).toList());

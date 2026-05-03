@@ -49,8 +49,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> wit
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Admin Dashboard'),
+        backgroundColor: Theme.of(context).colorScheme.surface,
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
@@ -118,7 +120,7 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10)],
       ),
@@ -149,6 +151,7 @@ class _UsersTab extends ConsumerWidget {
           itemBuilder: (context, index) {
             final user = users[index];
             return Card(
+              color: Theme.of(context).colorScheme.surface,
               margin: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: ListTile(
                 leading: CircleAvatar(
@@ -201,6 +204,7 @@ class _AuditLogsTab extends ConsumerWidget {
               itemBuilder: (context, index) {
                 final log = logs[index];
                 return Card(
+                  color: Theme.of(context).colorScheme.surface,
                   margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: ListTile(
                     leading: Icon(

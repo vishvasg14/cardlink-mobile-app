@@ -14,6 +14,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   @override
   void initState() {
     super.initState();
+    // Only load categories, don't touch events
     Future.microtask(() => ref.read(categoriesProvider.notifier).loadCategories());
   }
 
@@ -22,10 +23,20 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     final categoriesState = ref.watch(categoriesProvider);
 
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('Categories')),
       body: categoriesState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.category_outlined, size: 64, color: AppColors.textTertiary),
+              const SizedBox(height: AppSpacing.md),
+              Text('No categories yet', style: TextStyle(color: AppColors.textSecondary)),
+            ],
+          ),
+        ),
         data: (categories) => categories.isEmpty
             ? Center(
                 child: Column(
@@ -43,6 +54,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 itemBuilder: (context, index) {
                   final category = categories[index];
                   return Card(
+                    color: Theme.of(context).colorScheme.surface,
                     margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: ListTile(
                       leading: CircleAvatar(

@@ -17,6 +17,7 @@ class MyCardScreen extends ConsumerWidget {
     final user = authState.user;
 
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('My Card')),
       body: myCardState.when(
         loading: () => const Center(child: CircularProgressIndicator()),

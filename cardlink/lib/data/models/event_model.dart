@@ -19,18 +19,27 @@ class EventModel {
 
   factory EventModel.fromJson(Map<String, dynamic> json) {
     return EventModel(
-      id: json['id'] ?? json['_id'] ?? '',
-      name: json['name'] ?? '',
-      description: json['description'],
-      eventDate: json['eventDate'] != null
-          ? DateTime.parse(json['eventDate'])
-          : null,
-      location: json['location'],
-      cardCount: json['cardCount'] ?? json['card_count'] ?? 0,
-      createdAt: json['createdAt'] != null
-          ? DateTime.parse(json['createdAt'])
-          : DateTime.now(),
+      id: _str(json['id'] ?? json['_id'] ?? ''),
+      name: _str(json['name'] ?? ''),
+      description: json['description']?.toString(),
+      eventDate: _parseDate(json['eventDate']),
+      location: json['location']?.toString(),
+      cardCount: _int(json['cardCount'] ?? json['card_count'] ?? 0),
+      createdAt: _parseDate(json['createdAt']) ?? DateTime.now(),
     );
+  }
+
+  static String _str(dynamic v) => v?.toString() ?? '';
+  static int _int(dynamic v) {
+    if (v == null) return 0;
+    if (v is int) return v;
+    return int.tryParse(v.toString()) ?? 0;
+  }
+
+  static DateTime? _parseDate(dynamic v) {
+    if (v == null) return null;
+    if (v is DateTime) return v;
+    return DateTime.tryParse(v.toString());
   }
 
   Map<String, dynamic> toJson() {
